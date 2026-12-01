@@ -582,7 +582,7 @@ function card(head,tabs){
   bs.forEach((b,k)=>{b.onclick=()=>{tabWant=b.dataset.t;go(b)};b.onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();const n=bs[(k+d+bs.length)%bs.length];tabWant=n.dataset.t;go(n,true)}}});
   requestAnimationFrame(()=>requestAnimationFrame(()=>out.querySelectorAll(".bar i.p").forEach(i=>i.style.width=i.dataset.w+"%")));
 }
-function fuse(anim){
+function fuse(anim,keepUrl){
   const a=by[A.value],b=by[B.value];
   side(A,"#aName","#aPw");side(B,"#bName","#bPw");
   if(a.id===b.id){ready();return}
@@ -617,7 +617,7 @@ function fuse(anim){
   if(perfect&&anim)confetti();
   fused=true;
   if(anim)play();
-  try{history.replaceState(null,"","#"+a.id+"-x-"+b.id)}catch(e){}
+  if(!keepUrl)try{history.replaceState(null,"","#"+a.id+"-x-"+b.id)}catch(e){}
 }
 function play(){
   const pa=$("#pa"),pb=$("#pb"),f=$("#figF");
@@ -723,8 +723,11 @@ $("#share").onclick=async()=>{
 };
 
 function fromHash(){const m=location.hash.slice(1).split("-x-");if(m.length===2&&by[m[0]]&&by[m[1]]){A.value=m[0];B.value=m[1];return true}return false}
-if(!fromHash()){A.value="spidey";B.value="hulk"}
-fuse(true);
+// Each visit opens on a random pair (never Mr. Ditkovich) and leaves the address alone until the player fuses
+const fromLink=fromHash();
+if(!fromLink){const pool=H.filter(h=>h.id!=="ditkovich"),r=()=>pool[Math.floor(Math.random()*pool.length)];
+  const x=r();let y=r();while(y===x)y=r();A.value=x.id;B.value=y.id}
+fuse(true,!fromLink);
 addEventListener("hashchange",()=>{if(fromHash())fuse(true)});
 }
 </script>
