@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hero Fusion Lab</title>
+<meta name="description" content="Fuse any two of 92 Marvel heroes and villains into something new: mash-up name, stats, powers, lore and costume. 8,372 pairings. Only one scores a perfect 80. Can you find it?">
+<!-- Link previews on social media and chat apps -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://m3mz1.github.io/hero-fusion-lab/">
+<meta property="og:title" content="Hero Fusion Lab">
+<meta property="og:description" content="Fuse any two of 92 Marvel heroes and villains into something new: mash-up name, stats, powers, lore and costume. 8,372 pairings. Only one scores a perfect 80. Can you find it?">
+<meta property="og:image" content="https://m3mz1.github.io/hero-fusion-lab/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hero Fusion Lab: two cartoon heroes fused into a third. 8,372 pairings, only one scores a perfect 80.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -555,19 +566,19 @@ function costume(a,b,r){
 }
 
 function draw(a,b,r){
-  const ta=tr(a.id),tb=tr(b.id);
+  const ta=tr(a.id),tb=b?tr(b.id):null;
   $("#figA").innerHTML=figure(ta,90,378,.95,true);
-  $("#figB").innerHTML=figure(tb,510,378,.95,false);
-  if(!r){$("#figF").innerHTML="";return}
+  $("#figB").innerHTML=tb?figure(tb,510,378,.95,false):"";
+  if(!r||!b){$("#figF").innerHTML="";return}
   const f={bd:Math.min(4,ta.bd+(tb.bd>ta.bd&&r()<.6?1:0)),cape:ta.cape||(tb.cape&&r()<.5),aura:ta.aura||(tb.aura&&r()<.6),pose:ta.pose,c1:ta.c1,c2:tb.c1===ta.c1?tb.c2:tb.c1};
   $("#figF").innerHTML=figure(f,300,365,1.22,false);
 }
 
 const A=$("#a"),B=$("#b");
 const opts=[...H].sort((x,y)=>x.n.localeCompare(y.n)).map(h=>`<option value="${h.id}">${esc(h.n)}</option>`).join("");
-A.innerHTML=opts;B.innerHTML=opts;
+A.innerHTML=opts;B.innerHTML=`<option value="">Choose a partner…</option>`+opts;
 
-function side(sel,nm,pw){const h=by[sel.value];$(nm).textContent=h.n;$(pw).innerHTML=h.pw.map(p=>`<li>${esc(p)}</li>`).join("")}
+function side(sel,nm,pw){const h=by[sel.value];$(nm).textContent=h?h.n:"";$(pw).innerHTML=h?h.pw.map(p=>`<li>${esc(p)}</li>`).join(""):""}
 
 // Result card with tabs; the chosen tab is remembered between fusions
 let tabWant="stats",tabSel;
@@ -585,6 +596,7 @@ function card(head,tabs){
 function fuse(anim,keepUrl){
   const a=by[A.value],b=by[B.value];
   side(A,"#aName","#aPw");side(B,"#bName","#bPw");
+  if(!b){ready();toast("Pick a fusion partner first");B.focus();return}
   if(a.id===b.id){ready();return}
   draw(a,b,seed("fig"+a.id+"|"+b.id));
   const r=seed(a.id+"|"+b.id),pick=arr=>arr[Math.floor(r()*arr.length)];
@@ -662,10 +674,10 @@ function ready(){
   $("#out").classList.remove("perfect");
   side(A,"#aName","#aPw");side(B,"#bName","#bPw");draw(a,b,null);
   $("#pa").style.transform="translateX(-80px)";$("#pb").style.transform="translateX(80px)";
-  const same=a.id===b.id;
+  const same=!!b&&a.id===b.id;
   card(`<span class="tag">${same?"Same character twice":"Ready to fuse"}</span>
     <div class="big">${esc(a.n)}</div>
-    <p class="aka">${same?"Pick a different fusion partner.":`Fusion partner: ${esc(b.n)}. Press Fuse! to combine them.`}</p>`,[
+    <p class="aka">${!b?"Now pick a fusion partner to power them up.":same?"Pick a different fusion partner.":`Fusion partner: ${esc(b.n)}. Press Fuse! to combine them.`}</p>`,[
     {id:"stats",label:"Stats",html:grid(a,null)},
     {id:"powers",label:"Powers",html:`<ul class="pw">${a.pw.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`},
     {id:"weak",label:"Weakness",html:`<p>${esc(cap(a.wk))}.</p>`}]);
@@ -673,7 +685,7 @@ function ready(){
 let fused=true;
 A.onchange=B.onchange=ready;
 $("#fuse").onclick=()=>fuse(true);
-$("#swap").onclick=()=>{const t=A.value;A.value=B.value;B.value=t;fused?fuse(true):ready()};
+$("#swap").onclick=()=>{if(!B.value){toast("Pick a fusion partner first");return}const t=A.value;A.value=B.value;B.value=t;fused?fuse(true):ready()};
 // Spinning wheel for random pairs: spins once for the base, once for the partner
 const W=[...H].sort((x,y)=>x.n.localeCompare(y.n)),N=W.length,SEG=360/N,COL=["#00a0dc","#e5007d","#3b1f8f","#ffe14a"];
 {const R=200,pt=d=>{const t=(d-90)*Math.PI/180;return(R*Math.cos(t)).toFixed(2)+","+(R*Math.sin(t)).toFixed(2)};
@@ -716,6 +728,7 @@ addEventListener("keydown",e=>{if($("#spin").hidden)return;if(e.key==="Escape")c
 $("#rand").onclick=openSpin;
 // Copies a link that opens straight onto the currently selected pair
 $("#share").onclick=async()=>{
+  if(!B.value){toast("Pick a fusion partner first");return}
   if(A.value===B.value){toast("Pick two different characters first");return}
   const url=location.href.split("#")[0]+"#"+A.value+"-x-"+B.value;
   try{await navigator.clipboard.writeText(url);toast("Link copied. Send it to a friend!")}
@@ -723,11 +736,9 @@ $("#share").onclick=async()=>{
 };
 
 function fromHash(){const m=location.hash.slice(1).split("-x-");if(m.length===2&&by[m[0]]&&by[m[1]]){A.value=m[0];B.value=m[1];return true}return false}
-// Each visit opens on a random pair (never Mr. Ditkovich) and leaves the address alone until the player fuses
-const fromLink=fromHash();
-if(!fromLink){const pool=H.filter(h=>h.id!=="ditkovich"),r=()=>pool[Math.floor(Math.random()*pool.length)];
-  const x=r();let y=r();while(y===x)y=r();A.value=x.id;B.value=y.id}
-fuse(true,!fromLink);
+// A shared link opens already fused; a fresh visit shows a random base (never Mr. Ditkovich) waiting for a partner
+if(fromHash())fuse(true);
+else{const pool=H.filter(h=>h.id!=="ditkovich");A.value=pool[Math.floor(Math.random()*pool.length)].id;B.value="";ready()}
 addEventListener("hashchange",()=>{if(fromHash())fuse(true)});
 }
 </script>
