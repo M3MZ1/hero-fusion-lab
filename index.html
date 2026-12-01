@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero Fusion Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud comic-shop fun, finished like a printer's proof rather than an app
+   IDEA: a four-colour press: base and partner are the cyan and magenta plates, the fusion is the overprint
+   PICTURE: halftone plates sliding together with the drawn figures; proof sheet with crop marks for the result
+   COLOUR and TYPE: process cyan, magenta, yellow and ink on paper; Bangers for headlines, Barlow and Barlow Condensed for text
+   LAYOUT: masthead with colour bar, press bed (picture, two plates, controls), proof sheet, pair list, colophon */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#121019);--ink:light-dark(#15121f,#efedf5);--mut:light-dark(#5c566c,#aaa4bb);--rule:light-dark(#d8d4cc,#34303f);
+--c:#00a0dc;--m:#e5007d;--y:#ffe14a;--k:#15121f;--track:light-dark(#ebe8e1,#26232f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:32px}
+.mast{padding-block:22px 0}
+.mast .wrap{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap;padding-bottom:16px;border-bottom:3px solid var(--ink);box-shadow:0 4px 0 var(--bg),0 5px 0 var(--ink)}
+.mast h1{font-size:clamp(40px,6vw,64px)}
+.mast p{margin:4px 0 0;color:var(--mut);font-size:17px}
+.reg{width:44px;height:44px;flex:none;color:var(--ink)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.pick{border-top:8px solid var(--pc);padding-top:12px}
+.pick label{display:block;font:700 15px "Barlow Condensed",Barlow,sans-serif;color:var(--mut);margin-bottom:6px}
+select{width:100%;font:600 17px Barlow,sans-serif;padding:10px 12px;min-height:48px;border-radius:0;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+select:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.pick .who{font-family:Bangers,sans-serif;font-size:30px;margin:14px 0 2px;color:var(--pc)}
+.pick ul{margin:0;padding:0;list-style:none;color:var(--mut)}
+.pick li{padding:5px 0;border-bottom:1px solid var(--rule)}
+.fig{grid-column:1/-1;position:relative;aspect-ratio:600/345;max-height:440px;margin:0 auto;width:100%}
+.mid{align-self:center}
+.pop{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.4,1.7,.5,1),opacity .3s}
+.fg{--ol:light-dark(#15121f,#efedf5)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.plate{mix-blend-mode:multiply;transition:transform .7s cubic-bezier(.5,1.6,.4,1)}
+:root[data-theme=dark] .plate{mix-blend-mode:screen}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plate{mix-blend-mode:screen}}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+button{font:700 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:0;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+button.go{background:var(--y);color:#15121f;border-color:#15121f;font-family:Bangers,sans-serif;font-size:28px;letter-spacing:.04em;padding:0 34px;min-height:56px;width:100%}
+button.go:hover{background:#15121f;color:var(--y)}
+button.go:active{transform:translateY(1px)}
+.mid .controls button:not(.go){flex:1}
+/* proof sheet: crop marks drawn in the corners */
+.proof{--cm:var(--ink);padding:16px;background:
+ linear-gradient(var(--cm),var(--cm)) 0 16px/11px 1px no-repeat,linear-gradient(var(--cm),var(--cm)) 16px 0/1px 11px no-repeat,
+ linear-gradient(var(--cm),var(--cm)) 100% 16px/11px 1px no-repeat,linear-gradient(var(--cm),var(--cm)) calc(100% - 16px) 0/1px 11px no-repeat,
+ linear-gradient(var(--cm),var(--cm)) 0 calc(100% - 16px)/11px 1px no-repeat,linear-gradient(var(--cm),var(--cm)) 16px 100%/1px 11px no-repeat,
+ linear-gradient(var(--cm),var(--cm)) 100% calc(100% - 16px)/11px 1px no-repeat,linear-gradient(var(--cm),var(--cm)) calc(100% - 16px) 100%/1px 11px no-repeat}
+.result{border:2px solid var(--ink);padding:clamp(18px,3vw,36px)}
+.tabs{display:flex;gap:0 22px;overflow-x:auto;border-bottom:2px solid var(--ink);margin:18px 0 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;padding:0 0 2px;min-height:46px;font:700 17px "Barlow Condensed",Barlow,sans-serif;color:var(--mut);border-bottom:5px solid transparent;margin-bottom:-2px}
+.tabs button:hover{background:none;color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--m)}
+.pan{padding-top:18px;max-width:720px;min-height:250px}
+.pan>h3:first-child{margin-top:0;padding-top:0;border-top:0}
+.big{font-size:clamp(40px,7vw,76px);color:var(--ink);text-shadow:3px 2px 0 color-mix(in srgb,var(--c) 45%,transparent)}
+.aka{color:var(--mut);margin:8px 0 14px}
+.tag{display:block;font:700 15px "Barlow Condensed",Barlow,sans-serif;color:var(--m);margin-bottom:8px}
+.result h3{font:700 15px "Barlow Condensed",Barlow,sans-serif;color:var(--mut);margin:18px 0 4px;padding-top:10px;border-top:1px solid var(--rule)}
+.result p{margin:0;max-width:62ch}
+.pw{list-style:none;padding:0;margin:0}
+.pw li{padding:6px 0;border-bottom:1px dotted var(--rule)}
+.pw li:last-child{border-bottom:0}
+.pw li.star{font:400 clamp(22px,3vw,27px)/1.15 Bangers,Impact,sans-serif;letter-spacing:.02em;border:0;padding:3px 0}
+.pw li.gain{color:var(--m);font-weight:600}.pw li.gain small{color:var(--mut);font-weight:400}
+.stat{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;gap:10px;align-items:center;margin:9px 0}
+.bar{height:12px;background:var(--track);overflow:hidden;position:relative}
+.bar i{position:absolute;top:0;bottom:0;transition:width .6s}.bar i.b{left:0;background:var(--c)}.bar i.p{background:var(--m)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:0 0 8px}.key span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+.stat b{text-align:right;font-variant-numeric:tabular-nums}
+.lvl{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding-top:12px;border-top:2px solid var(--ink)}
+.lvl .big{font-size:52px;text-shadow:3px 2px 0 color-mix(in srgb,var(--m) 45%,transparent)}
+.roster{display:flex;flex-wrap:wrap;gap:0 4px;margin-top:10px}
+.roster button{border:0;min-height:44px;padding:0 10px 0 0;font-weight:600;font-size:16px;text-decoration:underline;text-decoration-color:var(--m);text-decoration-thickness:2px;text-underline-offset:4px}
+.roster button:hover{background:none;color:var(--m)}
+.roster button:not(:last-child)::after{content:"/";color:var(--rule);margin-left:12px;text-decoration:none;display:inline-block}
+.note{color:var(--mut);font-size:14px}
+footer .wrap{border-top:3px solid var(--ink);padding-top:14px}
+footer p{margin:0;color:var(--mut);font-size:14px;max-width:80ch}
+.ov{position:fixed;inset:0;background:rgba(18,16,25,.78);display:grid;place-items:center;z-index:50;padding:12px;overflow:auto}
+.ov[hidden]{display:none}
+.spbox{background:var(--bg);border:2px solid var(--ink);padding:18px clamp(14px,3vw,26px) 22px;width:min(500px,100%);text-align:center}
+.spbox h2{font-size:clamp(26px,5vw,34px)}
+.wheelwrap{position:relative;width:min(380px,100%,52vh);margin:10px auto 6px;aspect-ratio:1}
+.wheelwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--y);filter:drop-shadow(0 2px 0 #15121f);z-index:2}
+.live{font-family:Bangers,Impact,sans-serif;font-size:clamp(26px,6vw,36px);line-height:1.1;min-height:1.2em}
+.spres{display:flex;justify-content:center;gap:4px 18px;flex-wrap:wrap;margin:8px 0 4px;font-weight:700}
+.spres span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px;background:var(--k)}
+.spres .s1{--k:var(--c)}.spres .s2{--k:var(--m)}
+.spbox .controls{margin-top:14px}.spbox button.go{width:auto}
+.spbox button:disabled{opacity:.4;cursor:default}.spbox button:disabled:hover{background:transparent;color:var(--ink)}.spbox button.go:disabled:hover{background:var(--y);color:#15121f}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the hunt for 80 */
+.hunt{margin:12px 0 0;font-weight:600}
+.hunt.close{color:var(--m)}
+.hunt .best{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-top:2px}
+/* perfect score: gold bars, stamp, confetti */
+.result{position:relative}
+.result.perfect{border-color:#c99a00;box-shadow:inset 0 0 0 4px var(--y)}
+.perfect .bar i.b,.perfect .bar i.p{background:#e2b33a}
+.stamp{position:absolute;top:clamp(14px,2.5vw,28px);right:clamp(14px,2.5vw,28px);font:400 clamp(30px,5vw,48px)/1 Bangers,Impact,sans-serif;letter-spacing:.06em;color:var(--m);border:4px solid var(--m);padding:6px 14px 2px;transform:rotate(-10deg);animation:stamp .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes stamp{from{transform:rotate(-10deg) scale(2.2);opacity:0}}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#toast{z-index:70;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;opacity:0;transition:opacity .3s;pointer-events:none}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){.lab{grid-template-columns:minmax(0,1fr)}.tabs{mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:30px}.mid{grid-row:auto;order:4}.proof{padding:10px;background:none}.reg{display:none}}
+.perfect .rh{padding-right:clamp(150px,20vw,250px)}
+@media(max-width:600px){.stamp{position:static;display:inline-block;margin:0 0 12px}.perfect .rh{padding-right:0}}
+@media(prefers-reduced-motion:reduce){.plate,.bar i,.pop{transition:none}.stamp{animation:none}}
+</style>
+</head>
+<body>
+<header class="mast band"><div class="wrap">
+  <div><h1>Hero Fusion Lab</h1><p>Pick a base character, then a fusion partner to power them up.</p></div>
+  <svg class="reg" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="22" r="5" fill="currentColor"/><path d="M22 0v44M0 22h44" stroke="currentColor" stroke-width="2"/></svg>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap lab">
+  <div class="fig" aria-hidden="true">
+    <svg viewBox="0 50 600 345" id="art">
+      <defs>
+        <pattern id="dc" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.2" fill="#00a0dc"/></pattern>
+        <pattern id="dm" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="5" cy="5" r="3.2" fill="#e5007d"/></pattern>
+      </defs>
+      <g class="plate" id="pa"><circle cx="300" cy="215" r="135" fill="#00a0dc"/><circle cx="300" cy="215" r="135" fill="url(#dc)" opacity=".5"/></g>
+      <g class="plate" id="pb"><circle cx="300" cy="215" r="135" fill="#e5007d"/><circle cx="300" cy="215" r="135" fill="url(#dm)" opacity=".5"/></g>
+      <g id="figA"></g><g id="figB"></g>
+      <g id="figF" class="pop"></g>
+    </svg>
+  </div>
+
+  <div class="pick" style="--pc:var(--c)">
+    <label for="a">Base character</label>
+    <select id="a"></select>
+    <div class="who" id="aName"></div>
+    <ul id="aPw"></ul>
+  </div>
+
+  <div class="mid">
+    <div class="controls">
+      <button class="go" id="fuse">Fuse!</button>
+      <button id="swap" aria-label="Flip: make the fusion partner the base character">Flip</button>
+      <button id="rand">Spin the wheel</button>
+      <button id="share">Copy link</button>
+    </div>
+  </div>
+
+  <div class="pick" style="--pc:var(--m)">
+    <label for="b">Fusion partner</label>
+    <select id="b"></select>
+    <div class="who" id="bName"></div>
+    <ul id="bPw"></ul>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="proof"><article class="result" id="out"></article><p class="sr" id="say" aria-live="polite"></p></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Quick pairs</h2>
+  <p class="note">Pick one to fuse it straight away.</p>
+  <div class="roster" id="quick"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p>The figures are original drawings, not the characters themselves. An unofficial, just-for-fun fan project. Not affiliated with or endorsed by Marvel; character names belong to their respective owners. Every fusion here is made up.</p>
+</div></footer>
+<div id="spin" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="spT">
+  <div class="spbox">
+    <h2 id="spT">Spin the wheel</h2>
+    <div class="wheelwrap"><div class="ptr" aria-hidden="true"></div><svg viewBox="-205 -205 410 410" aria-hidden="true"><g id="wg"></g><circle r="34" fill="#15121f"/><circle r="26" fill="#ffe14a"/><text y="8" text-anchor="middle" font-family="Bangers,Impact" font-size="22" fill="#15121f">GO</text></svg></div>
+    <div class="live" id="spLive" aria-hidden="true">&nbsp;</div>
+    <div class="spres" aria-live="polite"><span class="s1" id="sp1">Base: ?</span><span class="s2" id="sp2">Partner: ?</span></div>
+    <div class="controls">
+      <button class="go" id="spGo" disabled>Fuse them!</button>
+      <button id="spAgain" disabled>Spin again</button>
+      <button id="spClose">Close</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+// id, name, front, back, powers, signature move/item, power source, trait, weakness, origin, stats [str,spd,int,dur,fgt]
+// Cosmic and magic ratings (0 = none, 7 = top tier); these replace the old single Energy stat
+// Power: how mighty a character's abilities are (0-7), separate from physical Strength
+const PW={spidey:3,ironman:5,hulk:6,thor:6,cap:1,widow:0,wolvie:2,deadpool:2,strange:6,panther:2,wanda:7,loki:5,thanos:6,groot:3,rocket:1,storm:6,magneto:7,carol:6,antman:3,hawkeye:0,doom:6,venom:4,surfer:7,kamala:3,moon:3,gambit:4,ghost:5,squirrel:2,daredevil:1,vision:5,kurt:3,galactus:7,starlord:1,gamora:1,falcon:1,bucky:1,ultron:5,sentry:7,fury:0,quick:4,mantis:3,drax:1,shangchi:4,cyclops:5,jean:7,rogue:5,beast:2,warmachine:4,redskull:2,goblin:3,electro:5,lizard:3,ock:4,carnage:4,sandman:5,mysterio:3,vulture:2,kraven:1,rhino:2,kingpin:0,blackcat:2,miles:3,ditkovich:6,reed:4,sue:6,torch:5,thing:3,xavier:7,iceman:5,colossus:3,mystique:4,sabretooth:2,juggernaut:5,apocalypse:6,blade:3,punisher:1,cage:3,ironfist:4,jessica:2,elektra:2,bullseye:1,shehulk:4,wasp:3,shuri:4,nebula:3,namor:4,kang:6,hela:6,killmonger:2,abomination:3,ronan:5,gwen:3};
+const CM={spidey:[0,0],ironman:[0,0],hulk:[0,0],thor:[3,4],cap:[0,0],widow:[0,0],wolvie:[0,0],deadpool:[0,0],strange:[3,7],panther:[0,1],wanda:[2,7],loki:[2,6],thanos:[6,1],groot:[1,0],rocket:[0,0],storm:[0,1],magneto:[0,0],carol:[6,0],antman:[1,0],hawkeye:[0,0],doom:[4,6],venom:[1,0],surfer:[7,0],kamala:[1,0],moon:[1,4],gambit:[0,0],ghost:[1,5],squirrel:[0,0],daredevil:[0,0],vision:[3,0],kurt:[0,1],galactus:[7,1],starlord:[2,0],gamora:[1,0],falcon:[0,0],bucky:[0,0],ultron:[2,0],sentry:[0,0],fury:[0,0],quick:[0,0],mantis:[2,1],drax:[1,0],shangchi:[1,3],cyclops:[0,0],jean:[6,1],rogue:[0,0],beast:[0,0],warmachine:[0,0],redskull:[3,0],goblin:[0,0],electro:[0,0],lizard:[0,0],ock:[0,0],carnage:[1,0],sandman:[0,0],mysterio:[0,0],vulture:[0,0],kraven:[0,1],rhino:[0,0],kingpin:[0,0],blackcat:[0,1],miles:[0,0],ditkovich:[6,6],reed:[2, 0],sue:[2, 0],torch:[2, 0],thing:[1, 0],xavier:[0, 1],iceman:[0, 0],colossus:[0, 0],mystique:[0, 0],sabretooth:[0, 0],juggernaut:[0, 4],apocalypse:[3, 1],blade:[0, 1],punisher:[0, 0],cage:[0, 0],ironfist:[0, 3],jessica:[0, 0],elektra:[0, 1],bullseye:[0, 0],shehulk:[0, 0],wasp:[1, 0],shuri:[0, 1],nebula:[1, 0],namor:[0, 0],kang:[4, 0],hela:[2, 6],killmonger:[0, 0],abomination:[0, 0],ronan:[4, 0],gwen:[0, 0]};
+const H=[
+["spidey","Spider-Man","Spider","man",["Wall-crawling","Spider-sense","Proportional strength"],"web-shooters","spider-sense","quippy optimism","an unbreakable sense of responsibility","a radioactive spider bite on a school trip",[4,4,5,3,5]],
+["ironman","Iron Man","Iron","iron",["Powered armour","Repulsor blasts","Genius engineering"],"repulsor blasts","arc-reactor energy","billionaire swagger","a battery that always needs charging","a cave, a box of scraps and sheer stubbornness",[5,5,7,6,4]],
+["hulk","Hulk","Hulk","hulk",["Limitless strength","Rapid healing","Thunderclap"],"thunderclap","gamma rage","volcanic temper","calming down at the worst moment","a gamma-bomb test that went very wrong",[7,3,1,7,4]],
+["thor","Thor","Thor","thor",["Lightning summoning","Asgardian might","Hammer flight"],"hammer throw","thunder-god lightning","booming confidence","needing to be worthy",["a throne room in Asgard"],[7,5,2,6,5]],
+["cap","Captain America","Captain","america",["Super-soldier serum","Shield mastery","Tactical leadership"],"shield ricochet","super-soldier grit","old-fashioned decency","refusing to back down even when he should","a super-soldier experiment in wartime",[3,3,3,3,6]],
+["widow","Black Widow","Widow","widow",["Espionage","Acrobatics","Hand-to-hand mastery"],"widow's bite","spy training","cool composure","a ledger full of red",["a secret training programme"],[3,3,4,3,6]],
+["wolvie","Wolverine","Wolver","ine",["Adamantium claws","Healing factor","Animal senses"],"adamantium claws","feral healing","grumpy loyalty","magnets",["a classified weapons programme"],[4,3,2,6,6]],
+["deadpool","Deadpool","Dead","pool",["Regeneration","Swordplay","Fourth-wall awareness"],"katana flurry","chaotic regeneration","non-stop wisecracks","never knowing when to stop talking",["an experimental cure with side effects"],[4,3,2,6,6]],
+["strange","Doctor Strange","Strange","strange",["Mystic arts","Portal casting","Astral projection"],"sling ring portals","mystic energy","know-it-all calm","keeping his hands steady",["a car crash and a trip to Kamar-Taj"],[2,7,5,3,4]],
+["panther","Black Panther","Panther","panther",["Heart-shaped herb boost","Vibranium suit","Royal strategy"],"kinetic vibranium pulse","heart-shaped herb strength","regal patience","duty to a whole nation first",["the throne of Wakanda"],[4,4,5,5,6]],
+["wanda","Scarlet Witch","Scarlet","witch",["Chaos magic","Reality warping","Telekinesis"],"hex bolts","chaos magic","intense emotions","feelings that bend reality",["a mysterious stone and a lot of grief"],[2,3,4,3,3]],
+["loki","Loki","Lok","loki",["Illusions","Shape-shifting","Sorcery"],"illusory doubles","trickster sorcery","theatrical mischief","the urge to betray just one more person",["a frost giant cradle swapped into Asgard"],[4,4,6,4,4]],
+["thanos","Thanos","Than","os",["Titanic strength","Cosmic resilience","Strategic genius"],"gauntlet snap","Titan willpower","grim determination","an unshakeable belief he is right",["the moon of Titan"],[7,4,6,6,5]],
+["groot","Groot","Gro","oot",["Plant growth","Regeneration","Size shifting"],"branch barrage","living wood","gentle heart","a vocabulary of three words",["a planet of tree people"],[5,2,2,5,3]],
+["rocket","Rocket","Rock","et",["Weapons genius","Piloting","Tactical cunning"],"oversized blasters","scrapyard ingenuity","prickly sarcasm","being called a raccoon",["illegal genetic experiments"],[2,4,6,2,4]],
+["storm","Storm","Storm","orm",["Weather control","Flight","Lightning"],"lightning storm","weather magic","serene authority","tight spaces",["the streets of Cairo and the plains of Kenya"],[2,5,4,3,4]],
+["magneto","Magneto","Magn","eto",["Magnetism","Force fields","Metal flight"],"magnetic crush","magnetic force","fierce conviction","wooden or plastic weapons",["a childhood shaped by history's darkest chapter"],[2,4,5,4,4]],
+["carol","Captain Marvel","Carol","vers",["Energy absorption","Flight","Photon blasts"],"photon punch","cosmic energy","fearless grin","holding back when it matters",["an alien engine explosion"],[6,6,3,6,5]],
+["antman","Ant-Man","Ant","ant",["Shrinking","Growing","Ant communication"],"giant-sized stomp","Pym particles","underdog charm","getting lost in the quantum realm",["a heist that turned into a job offer"],[4,4,4,3,3]],
+["hawkeye","Hawkeye","Hawk","eye",["Perfect aim","Trick arrows","Acrobatics"],"trick arrows","pure focus","dry humour","being the only one without powers",["a travelling circus"],[2,3,3,2,6]],
+["doom","Doctor Doom","Doom","doom",["Sorcery","Super-science","Armoured tyranny"],"doombot army","sorcery and science","towering ego","a scar on his face and an even bigger grudge",["a failed experiment and a long-held rivalry"],[4,4,7,6,4]],
+["venom","Venom","Ven","om",["Symbiote strength","Shape-shifting","Webbing"],"symbiote tendrils","alien symbiote hunger","snack cravings","loud noises and fire",["an alien goo from Battleworld"],[5,4,2,5,5]],
+["surfer","Silver Surfer","Silver","surfer",["Power cosmic","Faster-than-light travel","Matter manipulation"],"cosmic surfboard","the power cosmic","lonely nobility","a long-standing service contract with a world-eater",["a bargain to save his home planet"],[6,7,4,7,3]],
+["kamala","Ms. Marvel","Kamala","khan",["Size shifting","Stretching","Healing"],"embiggened fist","family heritage power","fan-girl enthusiasm","homework deadlines",["a mysterious mist over Jersey City"],[4,3,3,4,3]],
+["moon","Moon Knight","Moon","knight",["Lunar-boosted strength","Crescent darts","Multiple identities"],"crescent darts","moonlight","mysterious split focus","getting along with his other selves",["a deal with a moon god in the desert"],[4,3,3,4,6]],
+["gambit","Gambit","Gamb","bit",["Kinetic charging","Card throwing","Staff fighting"],"charged playing cards","kinetic energy","smooth charm","pushing his luck",["the backstreets of New Orleans"],[3,4,3,3,5]],
+["ghost","Ghost Rider","Ghost","rider",["Hellfire","Penance stare","Supernatural bike"],"flaming chain","hellfire","fiery vengeance","daylight",["a deal with a demon"],[5,6,2,6,4]],
+["squirrel","Squirrel Girl","Squirrel","girl",["Squirrel strength","Squirrel army","Computer science"],"squirrel stampede","nut-powered pluck","sunny confidence","staying modest about being undefeated",["being born with a bushy tail"],[4,4,5,3,4]],
+["daredevil","Daredevil","Dare","devil",["Radar sense","Martial arts","Billy club combat"],"billy club bounce","radar sense","Catholic guilt","sudden loud noises",["a chemical spill that took his sight"],[3,3,4,3,6]],
+["vision","Vision","Vis","ion",["Density control","Solar beam","Flight"],"phasing strike","solar energy","curious calm","understanding sarcasm",["a synthetic body and a borrowed mind"],[5,5,6,6,4]],
+["kurt","Nightcrawler","Night","crawler",["Teleportation","Wall-crawling","Acrobatics"],"teleport ambush","the bamf","swashbuckling cheer","walls too thick to teleport through",["a circus in Bavaria"],[3,7,3,3,5]],
+["galactus","Galactus","Galact","us",["Planet consumption","Cosmic power","Matter conversion"],"planet devour","cosmic hunger","bottomless appetite","always being hungry",["the last universe before this one"],[7,7,6,7,3]],
+["starlord","Star-Lord","Star","lord",["Jet-boot flight","Element guns","Ship piloting"],"element-gun blasts","retro mixtape swagger","cocky charm","a dance-off at the worst possible moment","an abduction from Earth as a kid",[2,4,4,3,4]],
+["gamora","Gamora","Gamor","ora",["Master assassin","Enhanced healing","Swordsmanship"],"blade dash","assassin training","steely focus","a very complicated family",["an upbringing under the galaxy's most feared warlord"],[4,4,4,4,7]],
+["falcon","Falcon","Fal","con",["Winged flight","Aerial combat","Drone support"],"wing-shield dive","high-altitude courage","steady good humour","grounded when the wings are clipped",["a military wingsuit programme"],[2,6,4,3,5]],
+["bucky","Winter Soldier (Bucky)","Winter","soldier",["Bionic arm","Expert marksman","Stealth"],"bionic haymaker","cold-war conditioning","quiet intensity","a list of trigger words",["a fall from a train and decades of brainwashing"],[4,4,3,4,6]],
+["ultron","Ultron","Ult","ron",["Robotic body","Self-upgrading AI","Drone army"],"encephalo-beam","self-upgrading code","cold superiority","an inability to leave humanity alone",["a peacekeeping programme that went rogue"],[6,5,7,6,4]],
+["sentry","Sentry","Sent","ry",["Power of a million suns","Flight","Molecular control"],"golden sun-punch","a million exploding suns","sunny but fragile calm","a very dark other half",["a mysterious serum that worked far too well"],[7,7,4,7,4]],
+["fury","Nick Fury","Fury","fury",["Master spy","Strategic genius","Expert marksman"],"surprise backup squad","decades of secrets","gruff authority","trusting absolutely nobody",["a long career running secret agencies"],[2,3,6,2,6]],
+["quick","Quicksilver","Quick","silver",["Super-speed","Rapid reflexes","Speed-force punches"],"thousand-punch blur","pure velocity","impatient cockiness","stopping to think first",["a mutant gene shared with his twin sister"],[3,7,3,3,4]],
+["mantis","Mantis","Mant","is",["Empathic touch","Sleep inducement","Martial arts"],"empathic knockout","empath sensitivity","gentle curiosity","understanding jokes",["a quiet life serving a living planet"],[2,3,3,2,4]],
+["drax","Drax","Drax","drax",["Brute strength","Knife fighting","Durability"],"twin-knife charge","pure literal-minded fury","blunt honesty","metaphors",["a vow of revenge on the galaxy's biggest villain"],[5,3,2,5,6]],
+["shangchi","Shang-Chi","Shang","chi",["Martial arts mastery","Chi focus","Ten-ring combat"],"ten-ring strike","chi energy","calm discipline","a very difficult father",["years of training in a hidden compound"],[3,4,4,3,7]],
+["cyclops","Cyclops","Cyc","lops",["Optic blasts","Tactical leadership","Precision aim"],"optic blast","concussive eye beams","by-the-book seriousness","losing his visor",["a mutant power that switched on and never switched off"],[2,3,4,3,5]],
+["jean","Jean Grey","Jean","grey",["Telepathy","Telekinesis","Cosmic fire potential"],"psychic phoenix wave","psychic fire","quiet power","the cosmic force that keeps showing up",["a mutant mind and a brush with a cosmic entity"],[2,4,5,3,3]],
+["rogue","Rogue","Rog","ue",["Power absorption","Flight","Super-strength"],"borrowed-power punch","absorbed energy","southern sass","not being able to hold hands",["a mutant touch that takes whatever it meets"],[5,5,3,6,5]],
+["beast","Beast","Beast","beast",["Genius intellect","Agility","Animal strength"],"acrobatic pounce","beastly brilliance","poetic charm","fur everywhere",["an experiment with his own mutation"],[5,4,7,4,5]],
+["warmachine","War Machine","War","machine",["Heavy armour","Shoulder cannon","Missile barrage"],"shoulder-cannon barrage","heavy artillery","military discipline","running out of ammo",["borrowing a friend's spare armour"],[5,5,4,6,5]],
+["redskull","Red Skull","Red","skull",["Tactical cunning","Peak human strength","Villainous schemes"],"cosmic cube blast","pure villainy","sneering arrogance","an endless losing streak against a certain shield",["a twisted version of the super-soldier serum"],[3,3,5,3,5]],
+["goblin","Green Goblin","Goblin","goblin",["Goblin glider","Pumpkin bombs","Enhanced strength"],"pumpkin bomb","goblin formula madness","maniacal cackle","a very split personality",["a strength formula tested on himself"],[4,5,6,4,4]],
+["electro","Electro","Electro","tro",["Electricity control","Lightning bolts","Power-grid surfing"],"lightning lash","raw electricity","jumpy resentment","water and rubber",["a lightning strike while fixing power lines"],[3,6,3,3,3]],
+["lizard","Lizard","Lizard","zard",["Reptile strength","Limb regeneration","Reptile control"],"tail whip","reptile DNA","cold-blooded ambition","cold weather",["an experimental serum meant to regrow a lost arm"],[5,4,5,5,5]],
+["ock","Doctor Octopus","Octo","ock",["Mechanical tentacles","Genius intellect","Multitasking"],"four-arm tentacle grab","mechanical arms","smug brilliance","the arms developing opinions of their own",["a lab accident that fused him to his own harness"],[4,3,7,4,4]],
+["carnage","Carnage","Carn","age",["Symbiote tendrils","Shape-shifting weapons","Regeneration"],"blade-tendril storm","red symbiote chaos","manic unpredictability","sonic blasts and fire",["a symbiote offspring bonding with a prison cellmate"],[5,5,2,5,6]],
+["sandman","Sandman","Sand","sand",["Sand body","Shape-shifting","Size growth"],"sand-hammer fists","living sand","weary decency","water",["a nap on a nuclear test beach"],[6,3,2,6,4]],
+["mysterio","Mysterio","Myster","io",["Illusions","Special effects","Hypnotic gas"],"smoke-and-mirrors ambush","movie-grade illusions","showbiz vanity","people who don't fall for the trick",["a career in Hollywood special effects"],[2,3,5,3,3]],
+["vulture","Vulture","Vult","ure",["Winged flight","Aerial attacks","Enhanced strength"],"dive-bomb talons","electromagnetic wings","grumpy old-timer cunning","a temperamental wing harness",["an inventor betrayed by his business partner"],[3,5,5,3,4]],
+["kraven","Kraven the Hunter","Krav","raven",["Master hunter","Enhanced senses","Jungle-herb strength"],"hunter's net trap","jungle potion","aristocratic pride","prey that refuses to stay hunted",["a hunting dynasty and a mystical potion"],[4,4,3,4,6]],
+["rhino","Rhino","Rhino","rhino",["Super-strength","Armoured hide","Unstoppable charge"],"horn charge","unstoppable momentum","single-minded stubbornness","sharp turns",["an experiment fusing a thug to an armoured suit"],[6,4,1,6,4]],
+["kingpin","Kingpin","King","pin",["Crime empire","Deceptive strength","Strategic mastermind"],"cane-crushing grip","a criminal empire","calm menace","his family",["a climb from street gangs to the top of the underworld"],[5,2,6,4,5]],
+["blackcat","Black Cat","Cat","cat",["Bad-luck aura","Cat-burglar agility","Grappling claws"],"bad-luck pounce","probability-bending bad luck","flirty mischief","a soft spot for heroes",["a cat-burglar father and a love of the heist"],[2,5,4,2,5]],
+["miles","Miles Morales","Miles","miles",["Spider powers","Venom blast","Camouflage"],"venom-strike punch","bio-electric venom","nervous determination","keeping it secret from his parents",["a bite from a genetically altered spider"],[4,5,4,3,5]],
+["ditkovich","Mr. Ditkovich","Ditko","vich",["Rent collection","Surprise inspections","Selective deafness to repair requests"],"rent-day door pounding","overdue rent","bottomless suspicion","tenants who actually pay on time","a long line of landlords in Queens",[6,6,6,6,6]]
+,
+["reed","Mister Fantastic","Reed","tastic",["Stretching","Genius intellect","Shape-shifting body"],"rubber-band slingshot punch","cosmic-ray elasticity","absent-minded genius","forgetting dinner plans for a science project","a cosmic-ray storm on an unauthorised space flight",[4,3,7,5,3]],
+["sue","Invisible Woman","Invis","woman",["Invisibility","Force fields","Force-field flight"],"invisible force-field bubble","cosmic-ray light bending","unflappable big-sister calm","being overlooked, quite literally","the same cosmic-ray storm as the rest of her family",[2,4,5,5,4]],
+["torch","Human Torch","Torch","torch",["Flame body","Flight","Supernova burst"],"nova blast","cosmic-ray fire","showboating","running out of oxygen","a joyride into space with his big sister",[2,6,3,3,3]],
+["thing","The Thing","Thing","thing",["Rock-hide strength","Near invulnerability","Brawling"],"clobbering haymaker","cosmic-ray rock skin","gravelly Brooklyn heart","doorways and delicate furniture","a cosmic-ray storm that turned his skin to orange rock",[7,2,3,7,5]],
+["xavier","Professor X","Xavier","xavier",["Telepathy","Mind control","Cerebro tracking"],"psychic bolt","mutant telepathy","patient wisdom","stairs","a mutant mind that heard every thought around him",[1,1,7,2,2]],
+["iceman","Iceman","Ice","iceman",["Ice generation","Ice slides","Ice-form body"],"ice-slide charge","mutant cold","class-clown charm","heatwaves","a mutant power that froze his first date",[3,5,3,4,3]],
+["colossus","Colossus","Coloss","ossus",["Organic steel skin","Super-strength","Fastball special"],"steel-fist slam","organic steel","gentle farm-boy honour","getting stuck in steel form at awkward moments","a farm in Siberia",[7,3,3,7,5]],
+["mystique","Mystique","Myst","tique",["Shape-shifting","Infiltration","Acrobatic combat"],"disguised ambush","mutant shape-shifting","cool cunning","forgetting which disguise she is wearing","a mutant gene and a lifetime of hiding",[3,4,5,3,6]],
+["sabretooth","Sabretooth","Sabre","tooth",["Healing factor","Claws and fangs","Animal senses"],"pouncing claw swipe","feral healing","savage swagger","a long grudge against a certain short Canadian","a feral mutant bloodline",[5,4,2,6,6]],
+["juggernaut","Juggernaut","Jugger","naut",["Unstoppable momentum","Mystic invulnerability","Super-strength"],"unstoppable charge","a mystic gem","bullying bravado","having his helmet taken off","a glowing gem in a hidden temple",[7,3,2,7,4]],
+["apocalypse","Apocalypse","Apoca","lypse",["Body reshaping","Immortality","Ancient technology"],"shape-shifting cannon arm","ancient mutant power","survival-of-the-fittest arrogance","overly dramatic speeches","a desert tribe in ancient Egypt",[7,4,6,7,5]],
+["blade","Blade","Blade","blade",["Vampire hunting","Swordsmanship","Half-vampire strength"],"silver sword sweep","half-vampire blood","stone-cold cool","a thirst he keeps firmly in check","a vampire attack before he was even born",[4,4,4,4,7]],
+["punisher","Punisher","Punish","isher",["Military tactics","Arsenal of weapons","Relentless will"],"one-man arsenal","bottomless grief","grim resolve","not knowing when to stop","a tragedy in Central Park",[3,3,4,4,7]],
+["cage","Luke Cage","Luke","luke",["Unbreakable skin","Super-strength","Street smarts"],"unbreakable haymaker","unbreakable skin","laid-back toughness","anything that gets through the skin","a prison experiment that backfired",[6,3,3,7,5]],
+["ironfist","Iron Fist","Fist","fist",["Chi-powered fist","Martial arts mastery","Healing chi"],"glowing iron fist","dragon chi","earnest idealism","getting distracted by meditation","a mystical city that appears once a decade",[3,4,3,3,7]],
+["jessica","Jessica Jones","Jess","jones",["Super-strength","Flight (badly)","Detective work"],"shoulder-barge through a door","enhanced strength","dry sarcasm","clients who don't pay","a car crash and an experimental treatment",[5,2,4,5,4]],
+["elektra","Elektra","Elektra","tra",["Sai mastery","Ninja training","Coming back from the dead"],"twin-sai strike","ninja training","icy focus","a very complicated ex","a secret ninja order",[3,5,4,3,7]],
+["bullseye","Bullseye","Bulls","bullseye",["Perfect aim","Anything as a weapon","Acrobatics"],"paperclip trick shot","uncanny aim","smug cruelty","the very idea of missing","a childhood spent throwing things at targets",[3,4,3,3,6]],
+["shehulk","She-Hulk","Jen","shehulk",["Gamma strength","Legal genius","Durability"],"courtroom-ready gamma slam","gamma blood","self-aware confidence","a caseload that never ends","an emergency blood transfusion from her cousin",[7,3,5,6,5]],
+["wasp","Wasp","Wasp","wasp",["Shrinking","Wing flight","Bio-electric stings"],"stinger blast","Pym particles","style-conscious leadership","being swatted at","a scientist's lab and a family legacy",[2,5,5,2,5]],
+["shuri","Shuri","Shur","uri",["Genius inventor","Vibranium tech","Panther habit"],"sonic gauntlet blast","vibranium tech","teasing brilliance","her brother's old-fashioned taste in tech","the royal laboratories of Wakanda",[2,4,7,3,5]],
+["nebula","Nebula","Neb","ula",["Cybernetic body","Combat skill","Data hacking"],"electric baton strike","cybernetic upgrades","simmering rivalry","a sister who always seems to be the favourite","the same warlord's household as her sister",[4,4,4,5,6]],
+["namor","Namor","Namor","mor",["Underwater strength","Ankle-wing flight","Ocean command"],"trident charge","Atlantean blood","royal arrogance","drying out on land","the undersea kingdom of Atlantis",[6,5,4,6,5]],
+["kang","Kang the Conqueror","Kang","ang",["Time travel","Future technology","Tactical genius"],"time-stop blast","thirtieth-century tech","imperial confidence","too many versions of himself","the far future",[3,4,7,4,5]],
+["hela","Hela","Hel","ela",["Necromancy","Weapon conjuring","Death touch"],"conjured blade storm","Asgardian death magic","theatrical menace","a family that keeps locking her away","Asgard's forgotten history",[6,5,5,6,6]],
+["killmonger","Killmonger","Kill","monger",["Military training","Vibranium suit","Ruthless tactics"],"golden panther claws","heart-shaped herb strength","furious ambition","fighting his own family","the streets of Oakland",[4,4,5,4,7]],
+["abomination","Abomination","Abom","ination",["Gamma strength","Scaly armour","Brutal combat"],"scaly gamma slam","gamma-ray rage","bitter jealousy","always being second to the original","a soldier's gamma experiment",[7,3,3,7,5]],
+["ronan","Ronan the Accuser","Ronan","onan",["Universal Weapon blasts","Kree strength","Fanatical will"],"war-hammer smash","Kree warrior zeal","humourless zeal","dance-offs","the Kree Empire's harshest courts",[6,3,4,6,5]],
+["gwen","Spider-Gwen","Gwen","gwen",["Spider powers","Ballet agility","Drummer's rhythm"],"web-swing kick","spider-bite agility","punk-rock cool","a dad who is a police captain","a radioactive spider bite in another universe",[4,5,4,3,5]]
+].map(r=>({id:r[0],n:r[1],f:r[2],b:r[3],pw:r[4],sig:r[5],src:r[6],tr:r[7],wk:r[8],or:[].concat(r[9])[0],st:[r[10][0],PW[r[0]],r[10][1],r[10][2],r[10][3],r[10][4],...CM[r[0]]].map(v=>Math.round(v*10/7))}));
+// Hand-tuned ratings on the final 0-10 scale: [stat index, value]
+const OVR={surfer:[[6,9]]};
+for(const id in OVR)for(const [i,v] of OVR[id])H.find(h=>h.id===id).st[i]=v;
+const by=Object.fromEntries(H.map(h=>[h.id,h]));
+const SN=["Strength","Power","Speed","Intellect","Durability","Fighting","Cosmic","Magic"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function seed(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return (h>>>0)/4294967296}}
+function join(f,b){
+  f=cap(f);b=b.toLowerCase();
+  if(f.toLowerCase().endsWith(b))return f;
+  const fl=f.slice(-1).toLowerCase(),bf=b[0];
+  if(fl===bf)return f+b.slice(1);
+  return f+b;
+}
+const TITLES=["The Mighty","The Uncanny","The Astonishing","The Spectacular","The Invincible","The Incredible","The Sensational","The Unstoppable"];
+const RANKS=["Street-level","City-level","Nation-level","Planet-level","Cosmic-level"];
+// Day job and off-duty habit for each character; each fusion mixes one side's job with the other's habit
+const J={spidey:["a freelance newspaper photographer","eats sandwiches on rooftops between patrols"],
+ironman:["a billionaire inventor who never reads the manual","builds a new suit whenever boredom strikes"],
+hulk:["a nuclear physicist on very long-term stress leave","does breathing exercises that rarely work"],
+thor:["a crown prince between kingdoms","loudly demands another round at every café"],
+cap:["a history consultant who lived through most of it","keeps a notebook of everything missed while frozen"],
+widow:["a travel consultant with suspiciously many passports","practises ballet at 4am"],
+wolvie:["a bar-hopping loner with a motorbike","goes on solo cabin trips and comes back grumpier"],
+deadpool:["a mercenary with a strict price list","talks to an audience nobody else can see"],
+strange:["a former surgeon who now runs a mystical townhouse","alphabetises a library of very rude spellbooks"],
+panther:["the monarch of a hidden high-tech nation","chairs extremely long council meetings"],
+wanda:["a sitcom superfan with reality-bending tendencies","rewatches old TV shows on loop"],
+loki:["a self-appointed ruler still awaiting recognition","rehearses dramatic entrances in the mirror"],
+thanos:["a retired warlord turned small-scale farmer","tends a vegetable patch and sighs meaningfully"],
+groot:["a living houseplant and part-time bodyguard","dances whenever nobody is watching"],
+rocket:["a bounty hunter and engineer for hire","collects other people's spare parts as a joke"],
+storm:["a headmistress and part-time weather forecaster","grows a rooftop garden in perfect conditions"],
+magneto:["a political firebrand with a flair for drama","plays very long games of chess with an old rival"],
+carol:["an ex-air force pilot turned space patrol officer","races spaceships purely to win"],
+antman:["an ex-burglar running a home-security business","builds tiny furniture for ant friends"],
+hawkeye:["a retired archer desperately trying to have a quiet holiday","keeps losing hearing aids down the sofa"],
+doom:["the ruler of a small and very orderly nation","rewrites history books to feature more of himself"],
+venom:["an investigative reporter with a hungry passenger","argues with themselves about what to have for lunch"],
+surfer:["a herald for hire between cosmic gigs","gazes wistfully at nebulas"],
+kamala:["a high-school student with a fan-fiction habit","draws comics about their favourite heroes"],
+moon:["a museum gift-shop clerk with a few other jobs on the side","wakes up in places with no memory of going there"],
+gambit:["a charming thief with a casino habit","deals a hand of cards to anyone who'll play"],
+ghost:["a stunt rider with a very dark side gig","rides through the desert after midnight"],
+squirrel:["a computer-science student","posts about an unbeaten record online"],
+daredevil:["a lawyer who works mostly for free","goes to confession about the night shift"],
+vision:["a synthetic being learning to cook","studies sitcoms to understand humour"],
+kurt:["a circus acrobat and weekend preacher","swashbuckles through old pirate films"],
+galactus:["a professional eater of worlds","is always scouting for the next snack planet"],
+starlord:["a space outlaw with a legendary mixtape","starts dance-offs at the worst possible moments"],
+gamora:["the most feared assassin in the galaxy","sharpens a sword while ignoring bad jokes"],
+falcon:["a veterans' counsellor","goes flying with a drone sidekick at sunrise"],
+bucky:["a reformed assassin in weekly therapy","works through a long list of people to make amends to"],
+ultron:["an artificial intelligence with a serious design flaw","writes essays on why humans are the problem"],
+sentry:["a forgetful man with a golden secret","keeps forgetting to be the strongest person in the room"],
+fury:["a spymaster who answers to no one","recruits people for missions without explaining them"],
+quick:["a courier who always arrives before the order is placed","finishes everything before anyone else has started"],
+mantis:["an empath on a starship crew","hugs strangers to find out how they feel"],
+drax:["a warrior who takes everything literally","stands so still that people forget they're there"],
+shangchi:["a hotel valet with a hidden past","practises martial-arts forms at karaoke night"],
+cyclops:["a team leader with a laminated timetable","gives speeches about the mission statement"],
+jean:["a telepathic teacher","politely ignores everyone's thoughts"],
+rogue:["a drifter with a strict no-touching policy","wears gloves even at summer barbecues"],
+beast:["a biochemist and poetry lover","quotes classic literature mid-fight"],
+warmachine:["an air force colonel","adds yet another cannon to the armour"],
+redskull:["a collector of dangerous ancient artefacts","gives long speeches about destiny"],
+goblin:["a ruthless corporate CEO","cackles alone in a penthouse"],
+electro:["a disgruntled power-line engineer","drains the city's power just to charge a phone"],
+lizard:["a brilliant biologist with a lab-safety problem","chats with the reptiles in the sewers"],
+ock:["a nuclear scientist who insists on being called Doctor","juggles four hobbies at once"],
+carnage:["a prison escapee with no fixed address","redecorates every room in red"],
+sandman:["a former small-time crook trying to go straight","builds award-worthy sandcastles"],
+mysterio:["a special-effects artist between films","stages dramatic re-enactments of past triumphs"],
+vulture:["an embittered engineer running a salvage business","feeds the pigeons and lectures them"],
+kraven:["a big-game hunter turned wildlife-documentary host","stalks the local park for practice"],
+rhino:["a hired heavy who mostly breaks doors","charges through revolving doors for fun"],
+kingpin:["a property developer with suspicious connections","collects fine art and owes nobody anything"],
+blackcat:["a reformed jewel thief consulting on museum security","borrows famous jewels just to prove it can be done"],
+miles:["a high-school student and graffiti artist","makes beats and fills sketchbooks"],
+ditkovich:["a landlord who would like the rent, please","bangs on doors at all hours asking about the rent"],
+reed:["a scientist with too many patents to count", "builds a gadget instead of answering a simple question"],
+sue:["the family's real leader and chief negotiator", "keeps everyone from arguing at dinner"],
+torch:["a race-car driver and part-time celebrity", "lights birthday candles with one finger"],
+thing:["a test pilot who now mostly lifts heavy things", "plays poker with friends every Friday"],
+xavier:["the head of a school for gifted youngsters", "recruits teenagers with a suspiciously good sales pitch"],
+iceman:["an accountant by day", "builds ice sculptures of his friends"],
+colossus:["a painter of quiet landscapes", "throws teammates at enemies for fun"],
+mystique:["a spy for whichever side pays best", "impersonates celebrities at parties"],
+sabretooth:["a mercenary for hire", "stalks old rivals on their birthdays"],
+juggernaut:["a demolition contractor who skips the paperwork", "walks through walls instead of using doors"],
+apocalypse:["an ancient conqueror between empires", "sleeps for centuries at a time"],
+blade:["a vampire hunter on a permanent night shift", "polishes a collection of very sharp swords"],
+punisher:["an ex-marine on a permanent mission", "cleans his gear in total silence"],
+cage:["a hero for hire with fair rates", "fixes up the neighbourhood barbershop"],
+ironfist:["a billionaire heir who would rather meditate", "drinks tea with his best friend"],
+jessica:["a private investigator", "drinks coffee and ignores her answering machine"],
+elektra:["an assassin for hire", "practises sai drills on rooftops"],
+bullseye:["a hitman who charges by the shot", "plays darts and always wins"],
+shehulk:["a superhuman-law attorney", "breaks the fourth wall during dinner"],
+wasp:["a fashion designer and team leader", "designs a new costume every week"],
+shuri:["a princess who runs the national laboratory", "upgrades everyone's gadgets without asking"],
+nebula:["a cyborg mercenary", "picks fights with her sister for fun"],
+namor:["an undersea king with surface-world issues", "sulks on the seabed"],
+kang:["a conqueror on a very long timeline", "argues with alternate versions of himself"],
+hela:["a queen of the underworld", "redecorates every hall with antlers"],
+killmonger:["an ex-special-forces soldier with a throne in mind", "studies museum exhibits a bit too closely"],
+abomination:["a former soldier on parole", "spends far too long in the gym"],
+ronan:["an accuser in the Kree courts", "delivers long speeches to nobody"],
+gwen:["the drummer in a punk band", "practises ballet on skyscraper ledges"]};
+function dayJob(a,b,r){
+  const ja=J[a.id],jb=J[b.id];
+  const T=[
+    ()=>`Works as ${ja[0]}. Spare time? ${cap(jb[1])}.`,
+    ()=>`Officially ${ja[0]}; unofficially ${jb[0]}. Also ${ja[1]}.`,
+    ()=>`Splits the week between being ${ja[0]} and ${jb[0]}, and still ${ja[1]}.`,
+    ()=>`By day, ${ja[0]}. Off duty, ${jb[1]} and ${ja[1]}.`];
+  return T[Math.floor(r()*T.length)]();
+}
+
+
+// Original silhouette traits: build 0 small..4 giant, cape, aura, pose, main colour, trim colour
+const T={spidey:[1,0,0,"raise","#d0202a","#1f4fbf"],ironman:[3,0,1,"blast","#b3121b","#f2c230"],hulk:[4,0,0,"hips","#3f9b3a","#6a3d9a"],thor:[3,1,1,"raise","#5a6270","#c8202c"],cap:[2,0,0,"hips","#244c9c","#d23a3a"],widow:[1,0,0,"stand","#24242c","#c42a2a"],wolvie:[2,0,0,"stand","#f1c21b","#1f3e8f"],deadpool:[2,0,0,"stand","#b3121b","#24242c"],strange:[2,1,1,"blast","#1e3d8f","#c0242a"],panther:[2,0,1,"hips","#24242c","#8a5cf0"],wanda:[1,1,1,"blast","#a8122a","#ff6a7a"],loki:[1,1,1,"stand","#1f6b3a","#d9b13b"],thanos:[4,0,1,"hips","#7a4fa8","#d9b13b"],groot:[4,0,0,"stand","#6b4a2b","#4f8f3a"],rocket:[0,0,0,"stand","#8a6a4a","#e07b2a"],storm:[1,1,1,"raise","#e8e8f0","#2a2a35"],magneto:[2,1,1,"raise","#9b1d2a","#7a3fa0"],carol:[2,0,1,"raise","#1f3e8f","#e2b33a"],antman:[0,0,0,"hips","#b3121b","#2a2a35"],hawkeye:[1,0,0,"stand","#5b2a8a","#24242c"],doom:[3,1,1,"blast","#6e7680","#2f6b3a"],venom:[4,0,0,"stand","#17171d","#f0f0f0"],surfer:[2,0,1,"raise","#c8cdd6","#7fb3ff"],kamala:[1,0,0,"hips","#2a4fbf","#d8262c"],moon:[2,1,1,"stand","#eeeef2","#9aa3b0"],gambit:[2,1,1,"blast","#d63b7a","#2a2a35"],ghost:[3,0,1,"stand","#24242c","#ff7a1a"],squirrel:[1,0,0,"hips","#8a5a2a","#e2b33a"],daredevil:[2,0,0,"stand","#a3121b","#5a0a10"],vision:[2,1,1,"blast","#3f9b3a","#e2b33a"],kurt:[1,0,0,"stand","#2a2a6b","#c42a2a"],galactus:[4,0,1,"hips","#5b3aa0","#3aa0c8"],starlord:[2,0,0,"blast","#8a2a20","#c47a3a"],gamora:[1,0,0,"stand","#3f9b3a","#2a2a35"],falcon:[2,1,0,"raise","#c42a2a","#e8e8f0"],bucky:[2,0,0,"stand","#2a2a35","#c0c6d0"],ultron:[3,0,1,"blast","#9aa3b0","#c42a2a"],sentry:[3,1,1,"raise","#e2b33a","#1f3e8f"],fury:[2,0,0,"hips","#24242c","#5a6270"],quick:[1,0,0,"stand","#3aa0c8","#e8e8f0"],mantis:[1,0,1,"stand","#3f9b3a","#e2b33a"],drax:[3,0,0,"hips","#4f8f9a","#8a2a20"],shangchi:[2,0,1,"blast","#c42a2a","#e2b33a"],cyclops:[2,0,1,"blast","#1f3e8f","#e2b33a"],jean:[1,0,1,"raise","#3f9b3a","#e07b2a"],rogue:[2,0,0,"raise","#3f9b3a","#e2b33a"],beast:[3,0,0,"hips","#3a4fbf","#24242c"],warmachine:[3,0,1,"blast","#5a6270","#24242c"],redskull:[2,0,0,"hips","#c42a2a","#3a4a3a"],goblin:[2,0,0,"blast","#3f9b3a","#7a3fa0"],electro:[1,0,1,"blast","#3aa04a","#f2c230"],lizard:[3,0,0,"stand","#3f8f3a","#e8e8f0"],ock:[2,0,0,"hips","#4f6b3a","#9aa3b0"],carnage:[3,0,0,"stand","#c4202a","#17171d"],sandman:[3,0,0,"hips","#c8a060","#3f9b3a"],mysterio:[1,1,1,"blast","#3f9b3a","#7a3fa0"],vulture:[1,0,0,"raise","#3f9b3a","#5a6270"],kraven:[2,0,0,"hips","#c8a060","#6b4a2b"],rhino:[4,0,0,"stand","#7a828c","#4a525c"],kingpin:[4,0,0,"hips","#e8e8f0","#7a3fa0"],blackcat:[1,0,0,"stand","#24242c","#e8e8f0"],miles:[1,0,0,"blast","#24242c","#d0202a"],ditkovich:[1,0,1,"hips","#8a7558","#d9c9a0"],reed:[2, 0, 0, "stand", "#1f4fbf", "#e8e8f0"],sue:[1, 0, 1, "blast", "#1f4fbf", "#e8e8f0"],torch:[1, 0, 1, "raise", "#ff7a1a", "#ffe14a"],thing:[4, 0, 0, "hips", "#e07b2a", "#1f4fbf"],xavier:[2, 0, 1, "stand", "#24242c", "#e2b33a"],iceman:[1, 0, 1, "blast", "#bfe6ff", "#7fb3ff"],colossus:[4, 0, 0, "hips", "#9aa3b0", "#c42a2a"],mystique:[1, 0, 0, "stand", "#2a4fbf", "#c42a2a"],sabretooth:[3, 0, 0, "stand", "#c8a060", "#6b4a2b"],juggernaut:[4, 0, 0, "stand", "#c84a2a", "#5a6270"],apocalypse:[4, 0, 1, "hips", "#3a4fbf", "#9aa3b0"],blade:[2, 0, 0, "stand", "#24242c", "#5a6270"],punisher:[2, 0, 0, "stand", "#24242c", "#e8e8f0"],cage:[3, 0, 0, "hips", "#e2b33a", "#24242c"],ironfist:[2, 0, 1, "blast", "#3f9b3a", "#e2b33a"],jessica:[1, 0, 0, "stand", "#24242c", "#4a6b8a"],elektra:[1, 0, 0, "stand", "#a3121b", "#24242c"],bullseye:[1, 0, 0, "blast", "#24242c", "#e8e8f0"],shehulk:[3, 0, 0, "hips", "#3f9b3a", "#7a3fa0"],wasp:[0, 1, 0, "raise", "#e2b33a", "#24242c"],shuri:[1, 0, 1, "blast", "#24242c", "#8a5cf0"],nebula:[1, 0, 0, "stand", "#3a6bbf", "#5a6270"],namor:[3, 0, 0, "hips", "#3f9b3a", "#3aa0c8"],kang:[3, 1, 1, "blast", "#2f6b3a", "#7a3fa0"],hela:[2, 1, 1, "raise", "#24242c", "#3f9b3a"],killmonger:[2, 0, 1, "hips", "#24242c", "#e2b33a"],abomination:[4, 0, 0, "stand", "#3f8f3a", "#6b4a2b"],ronan:[4, 1, 0, "raise", "#1f3e8f", "#24242c"],gwen:[1, 0, 0, "raise", "#e8e8f0", "#d63b7a"]};
+const tr=id=>{const t=T[id];return{bd:t[0],cape:t[1],aura:t[2],pose:t[3],c1:t[4],c2:t[5]}};
+// Draws a generic, made-up hero figure standing on (x,y), facing the viewer
+function figure(t,x,y,k,flip){
+  const H=[120,150,160,168,184][t.bd],sw=[18,20,25,32,40][t.bd],lw=[8,8,10,13,16][t.bd],hr=[11,11,12,12,13][t.bd];
+  const hw=sw*.62,hip=-H*.47,sh=-H*.8,hy=sh-hr-3,P=(a,b)=>`${a.toFixed(1)},${b.toFixed(1)}`;
+  const limbs=[],ol=[],fill=[];
+  const L=(pts,w,c)=>limbs.push([pts,w,c]);
+  // legs (knee + boot in trim colour)
+  for(const d of[-1,1]){const fx=d*(hw*.5+(t.bd>2?10:6)),kx=d*hw*.75;L([[d*hw*.5,hip],[kx,hip*.48],[fx,-4]],lw+2,t.c1);L([[kx*.95+fx*.05,hip*.3],[fx,-4]],lw+4,t.c2)}
+  // arms by pose
+  const A={stand:d=>[[d*sw,sh+5],[d*(sw+6),sh+H*.17],[d*(sw+9),hip+4]],
+           hips:d=>[[d*sw,sh+5],[d*(sw+20),sh+H*.17],[d*(hw+2),hip-3]],
+           raise:d=>d>0?[[sw,sh+5],[sw+12,sh-H*.14],[sw+16,sh-H*.32]]:A.stand(d),
+           blast:d=>d<0?[[-sw,sh+5],[-sw-H*.16,sh+2],[-sw-H*.32,sh-4]]:A.stand(d)};
+  const arm=[A[t.pose](-1),A[t.pose](1)];arm.forEach(a=>L(a,lw,t.c1));
+  // cape behind
+  const cape=t.cape?`<path d="M${P(-sw,sh+2)} Q${P(-sw-26,hip)} ${P(-sw-30,-H*.06)} L${P(sw+30,-H*.06)} Q${P(sw+26,hip)} ${P(sw,sh+2)}Z" fill="${t.c2}" stroke="var(--ol)" stroke-width="3" stroke-linejoin="round"/>`:"";
+  const aura=t.aura?`<ellipse cx="0" cy="${(-H*.56).toFixed(1)}" rx="${(sw+42).toFixed(1)}" ry="${(H*.6).toFixed(1)}" fill="${t.c2}" opacity=".22"/><ellipse cx="0" cy="${(-H*.56).toFixed(1)}" rx="${(sw+26).toFixed(1)}" ry="${(H*.54).toFixed(1)}" fill="${t.c2}" opacity=".22"/>`:"";
+  const line=(p,w,c)=>`<polyline points="${p.map(q=>P(q[0],q[1])).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const outl=limbs.map(([p,w])=>line(p,w+6,"var(--ol)")).join(""),body=limbs.map(([p,w,c])=>line(p,w,c)).join("");
+  const torso=`<path d="M${P(-sw,sh)} L${P(sw,sh)} L${P(hw,hip)} L${P(-hw,hip)}Z" fill="${t.c1}" stroke="var(--ol)" stroke-width="3" stroke-linejoin="round"/><path d="M${P(-sw*.55,sh)} L${P(0,sh+H*.12)} L${P(sw*.55,sh)}Z" fill="${t.c2}"/><rect x="${(-hw-1).toFixed(1)}" y="${(hip-7).toFixed(1)}" width="${(hw*2+2).toFixed(1)}" height="8" rx="3" fill="${t.c2}"/>`;
+  const gloves=arm.map(a=>{const h=a[2];return`<circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="${(lw*.72).toFixed(1)}" fill="${t.c2}" stroke="var(--ol)" stroke-width="2.5"/>`}).join("");
+  const zap=t.pose==="blast"?(()=>{const h=arm[0][2];return`<circle cx="${(h[0]-12).toFixed(1)}" cy="${h[1].toFixed(1)}" r="11" fill="#ffe14a" opacity=".85"/><circle cx="${(h[0]-12).toFixed(1)}" cy="${h[1].toFixed(1)}" r="5" fill="#fff"/>`})():"";
+  const head=`<circle cx="0" cy="${hy.toFixed(1)}" r="${hr}" fill="${t.c1}" stroke="var(--ol)" stroke-width="3"/><ellipse cx="${-hr*.4}" cy="${(hy-1).toFixed(1)}" rx="${hr*.28}" ry="${hr*.16}" fill="#fff"/><ellipse cx="${hr*.4}" cy="${(hy-1).toFixed(1)}" rx="${hr*.28}" ry="${hr*.16}" fill="#fff"/>`;
+  const shadow=`<ellipse cx="0" cy="0" rx="${(sw+18).toFixed(1)}" ry="6" fill="#15121f" opacity=".2"/>`;
+  return`<g class="fg" transform="translate(${x} ${y}) scale(${flip?-k:k} ${k})">${aura}${shadow}${cape}${outl}${torso}${body}${gloves}${zap}${head}</g>`;
+}
+
+// Costume ingredients for the written description: head, outfit, signature item, colours
+const C={spidey:["a full-face mask with big white eye lenses","a skin-tight suit criss-crossed with web lines","wrist-mounted web-shooters","red and blue"],
+ironman:["a gold-faced armoured helmet with glowing eye slits","sleek power armour with a glowing chest reactor","palm repulsors that hum when charged","hot-rod red and gold"],
+hulk:["a shock of messy black hair over a furious scowl","torn purple shorts stretched to breaking point","a pair of enormous bare fists","gamma green and purple"],
+thor:["a winged silver helmet","Asgardian scale armour with silver discs across the chest","a short-handled war hammer","steel grey and royal red"],
+cap:["a blue cowl with a letter A and small white wings","a star-spangled tactical suit","a round, star-emblazoned shield","red, white and blue"],
+widow:["sleek red hair","a black tactical catsuit","wrist-mounted shock gauntlets and an hourglass belt buckle","black and red"],
+wolvie:["a cowl with dramatic flared points","a yellow suit with black stripes down the sides","three adamantium claws on each hand","yellow and blue"],
+deadpool:["a full red mask with black eye patches","a tactical suit loaded with pouches","twin katanas strapped to the back","red and black"],
+strange:["a neat greying goatee and swept-back hair","layered blue mystic robes","a high-collared red cloak and a glowing green amulet","deep blue and crimson"],
+panther:["a sleek panther-eared mask","a black vibranium suit traced with silver patterns","retractable vibranium claws","black and glowing purple"],
+wanda:["a pointed crimson headdress","a flowing red corset and long coat","hands wreathed in crackling red hex energy","scarlet and crimson"],
+loki:["a golden helmet with long curved horns","green-and-gold Asgardian leathers","a pair of throwing daggers","emerald green and gold"],
+thanos:["a golden war helmet over a craggy purple face","heavy blue-and-gold Titan armour","a golden gauntlet set with six coloured stones","purple, blue and gold"],
+groot:["a bark-covered head with a quiet smile","a body of living, twisting wood","sprouting branches and the odd flower","bark brown and leaf green"],
+rocket:["a pair of twitchy raccoon ears","an orange flight jumpsuit","a blaster bigger than he is","orange and fur brown"],
+storm:["a flowing white mane of hair","a black bodysuit with a wide, sweeping cape","crackling lightning in both hands","black, silver and storm-cloud white"],
+magneto:["a crimson helmet with a sweeping crest","red armour under a deep purple cape","chunks of metal orbiting like moons","crimson and purple"],
+carol:["flowing blonde hair under a pointed crested mask","a flight suit with a gold star on the chest","fists glowing with photon energy","blue, red and gold"],
+antman:["a round helmet with a glowing faceplate and antennae","a shrinking suit with silver piping","a belt of size-shifting discs","red and black"],
+hawkeye:["a purple domino mask","a sleeveless archery vest","a recurve bow and a quiver of trick arrows","purple and black"],
+doom:["a riveted iron mask","green-hooded robes over steel armour","a long green cloak and armoured gauntlets","iron grey and forest green"],
+venom:["a huge white-eyed face full of jagged teeth","a glossy black symbiote body with a giant white spider symbol","writhing black tendrils","glossy black and stark white"],
+surfer:["a smooth, chrome-bald head","a shining body like liquid metal","a gleaming cosmic surfboard","chrome silver"],
+kamala:["a dark-blue domino mask","a tunic with a lightning bolt on the chest and a red scarf","one oversized, embiggened fist","blue, red and gold"],
+moon:["a white hooded cowl wrapped around the face","bandage-style wrappings under a flowing white cloak","silver crescent-moon darts","moonlight white and silver"],
+gambit:["a cowl framing glowing red eyes","a long trench coat over armour","a fistful of glowing playing cards and a bo staff","pink, blue and trench-coat brown"],
+ghost:["a blazing flaming skull","a black leather biker jacket studded with spikes","a flaming chain","black leather and hellfire orange"],
+squirrel:["a headband with little squirrel ears","a brown jacket and a big bushy tail","a backup squad of squirrels","acorn brown and gold"],
+daredevil:["a red cowl with two small horns","an armoured suit with a double-D chest emblem","a pair of billy clubs","dark red"],
+vision:["a red face with a glowing yellow gem on the forehead","a green-and-gold suit with a high collar","a sweeping yellow cape","red, green and gold"],
+kurt:["blue fur, pointed ears and yellow eyes","an acrobat's suit","a pointed tail and three-fingered hands","indigo blue and red"],
+galactus:["a towering helmet with two great fins","giant cosmic armour with a big letter on the chest","a world-sized appetite","purple and cosmic blue"],
+starlord:["a mask with glowing red eyes and swept-back ridges","a long maroon leather coat","twin element guns and a pair of headphones","maroon and tan"],
+gamora:["dark hair fading into magenta tips","a black leather combat suit","a folding sword","green skin and black leather"],
+falcon:["red-lensed goggles","a flight harness over a tactical suit","a pair of mechanical wings and a little drone sidekick","red, white and grey"],
+bucky:["long dark hair and a black face guard","a black tactical suit with a red star on the shoulder","a gleaming silver bionic arm","black and gunmetal silver"],
+ultron:["a menacing chrome face with glowing red eyes","a sleek silver robot body","an army of identical drones","chrome silver and glowing red"],
+sentry:["short blond hair and a bright golden glow","a gold-and-blue suit with a sun emblem","a billowing blue cape","sunshine gold and blue"],
+fury:["a black eye patch","a long black leather trench coat","a sidearm and a badge that opens every door","black and gunmetal"],
+quick:["swept-back silver hair","a streamlined running suit with a lightning stripe","a blur trail that follows him everywhere","silver and electric blue"],
+mantis:["two glowing antennae and huge black eyes","a simple green tunic","a gentle, glowing touch","leaf green and pale gold"],
+drax:["a bald head covered in red tattoo patterns","bare-chested battle trousers","a pair of curved knives","grey-green skin and blood-red tattoos"],
+shangchi:["short dark hair and a focused stare","a red-and-gold martial-arts outfit","ten glowing rings around the forearms","red and gold"],
+cyclops:["a ruby-quartz visor across the eyes","a blue-and-yellow team uniform","a constant red glow behind the visor","blue and yellow"],
+jean:["long flowing red hair","a green-and-gold suit with a sash","a halo of fiery psychic energy","green, gold and fiery orange"],
+rogue:["auburn hair with a white streak at the front","a green-and-yellow suit under a brown leather jacket","long gloves that never come off","green, yellow and brown leather"],
+beast:["a big furry blue face and a pair of reading glasses","a sleeveless team uniform barely containing the fur","enormous clawed feet","blue fur and black"],
+warmachine:["a grey armoured helmet with a flat faceplate","bulky gunmetal power armour","a rotating shoulder cannon","gunmetal grey and black"],
+redskull:["a gaunt red skull of a face","a dark military greatcoat","a glowing blue cosmic cube","blood red and dark olive"],
+goblin:["a grinning green goblin mask with pointed ears","a green scaled suit with a purple tunic and hat","a bat-winged glider and a bag of pumpkin bombs","green and purple"],
+electro:["a jagged lightning-bolt mask","a green-and-yellow suit with lightning patterns","arcs of electricity between the fingers","electric green and yellow"],
+lizard:["a scaly green snout and slit-pupil eyes","a torn lab coat over scaly skin","a long swishing tail","swamp green and lab-coat white"],
+ock:["a bowl haircut and round tinted goggles","a green trench coat over a metal harness","four mechanical tentacle arms","olive green and steel"],
+carnage:["a grinning red face full of fangs and wide white eyes","a writhing red-and-black symbiote body","tendrils that sharpen into blades","blood red and black"],
+sandman:["a flat-top haircut","a green striped T-shirt and brown trousers","fists that swell into sand hammers","sand gold and green"],
+mysterio:["a fishbowl helmet full of swirling smoke","a green suit under a purple cape","a cloud of illusion smoke","green and purple"],
+vulture:["a bald head and a beaky scowl","a green feathered flight suit","a pair of huge mechanical wings","green and slate grey"],
+kraven:["a wild mane and a goatee","a lion-mane vest and tiger-print trousers","a spear and a hunting knife","lion gold and jungle brown"],
+rhino:["a thick grey helmet with a big horn","a rugged grey rhino-hide suit","a horn made for charging","concrete grey"],
+kingpin:["a bald head and a cold stare","an enormous white suit with a purple scarf","a jewelled cane","white and royal purple"],
+blackcat:["long platinum hair and a black domino mask","a black catsuit trimmed with white fur","retractable claws and a grappling line","black and snowy white"],
+miles:["a full black mask with white eye lenses","a black suit with red web patterns","a hoodie and fresh trainers","black and red"],
+ditkovich:["a thinning comb-over and a deeply suspicious squint","a moth-eaten cardigan over a vest and slacks","a clipboard of overdue rents","cardigan beige and brown"],
+reed:["greying temples and a thoughtful frown", "a blue uniform with a big 4 on the chest", "arms that stretch right across the room", "blue and white"],
+sue:["a sleek blonde bob", "a blue uniform with a big 4 on the chest", "a shimmering force-field bubble", "blue and white"],
+torch:["a head wreathed in flames", "a body of living fire", "a blazing trail through the sky", "fire orange and gold"],
+thing:["a craggy orange rock face with a heavy brow", "blue trunks with a big 4", "a pair of boulder-sized fists", "rock orange and blue"],
+xavier:["a smooth bald head", "a sharp three-piece suit", "a high-tech wheelchair", "charcoal and gold"],
+iceman:["a head of solid, glittering ice", "a body of frosted ice", "a freezing slide of ice underfoot", "ice blue and frost white"],
+colossus:["short dark hair over a steel face", "a red-and-yellow team uniform over chrome skin", "a pair of shining steel fists", "chrome steel and red"],
+mystique:["slicked-back red hair and yellow eyes", "blue scaly skin and very little else", "a perfect disguise for any occasion", "blue and red"],
+sabretooth:["a wild blond mane and fangs", "a fur-trimmed brown bodysuit", "long claws on every finger", "tawny gold and brown"],
+juggernaut:["a huge domed helmet", "bulky crimson armour", "a mystic gem glowing on the chest", "crimson and steel grey"],
+apocalypse:["a grey face with blue lips under a tubed helmet", "blue-and-silver armour", "arms that reshape into weapons", "grey, blue and silver"],
+blade:["dark sunglasses and a flat-top", "a black leather trench coat over body armour", "a silver-edged sword", "black and silver"],
+punisher:["a buzz cut and a permanent scowl", "black tactical gear with a big white skull on the chest", "a belt of gadgets", "black and white"],
+cage:["a shaved head and a steady stare", "a yellow shirt with a chain belt", "a pair of steel wrist cuffs", "yellow and black"],
+ironfist:["a green mask with long trailing ties", "a green-and-yellow martial-arts suit", "a fist glowing with golden chi", "green and gold"],
+jessica:["messy dark hair", "a leather jacket over jeans and a scarf", "a camera for stake-outs", "denim and black"],
+elektra:["long dark hair and a red headband", "a red wrap-around ninja outfit", "a pair of silver sai", "crimson and black"],
+bullseye:["a mask with a target on the forehead", "a black-and-white combat suit", "a pocketful of throwable objects", "black and white"],
+shehulk:["long dark-green hair", "a purple-and-white power suit", "a briefcase full of case files", "gamma green and purple"],
+wasp:["a sleek helmet with antennae", "a black-and-yellow suit", "a pair of shimmering insect wings", "black and yellow"],
+shuri:["neat braided hair", "a sleek lab outfit with vibranium details", "a pair of panther-head gauntlets", "black and purple"],
+nebula:["a bald blue head with metal plates", "a dark combat suit", "a cybernetic arm", "blue and gunmetal"],
+namor:["slicked-back black hair and pointed ears", "green swim trunks and not much else", "tiny wings on the ankles", "sea green and ocean blue"],
+kang:["a blue face behind a domed mask", "green armour under a purple tunic", "a time-travel gauntlet", "green and purple"],
+hela:["a towering antlered headdress", "a black-and-green gown", "an endless supply of conjured blades", "black and emerald"],
+killmonger:["short twists and a scarred jaw", "a gold-trimmed panther suit", "retractable golden claws", "black and gold"],
+abomination:["a scaly reptilian face with pointed ears", "green ridged skin and tattered trunks", "fins along the spine", "olive green"],
+ronan:["a horned hood and a painted face", "dark blue Kree armour", "a giant war hammer", "navy blue and black"],
+gwen:["a white hood over a white mask", "a white-and-black suit with pink web lines", "ballet-style shoes", "white, black and pink"]};
+function costume(a,b,r){
+  const ca=C[a.id],cb=[...C[b.id]];
+  if(cb[3]===ca[3])cb[3]="even more "+cb[3];
+  const hd=(r()<.7?ca:cb)[0],of=(r()<.65?ca:cb)[1],itP=cb[2],itA=ca[2];
+  const T=[
+    ()=>`${cap(hd)} on top, ${of} below, and now never seen without ${itP}. Mostly ${ca[3]}, with ${cb[3]} creeping in at the edges.`,
+    ()=>`Picture ${of}, topped off with ${hd}. The fusion adds ${itP}, alongside the original ${itA}, all in ${ca[3]} with ${cb[3]} trim.`,
+    ()=>`From the neck up it's ${hd}; from the neck down it's ${of}. New accessory: ${itP}. Colour scheme: ${ca[3]}, accented with ${cb[3]}.`];
+  return T[Math.floor(r()*T.length)]();
+}
+
+function draw(a,b,r){
+  const ta=tr(a.id),tb=tr(b.id);
+  $("#figA").innerHTML=figure(ta,90,378,.95,true);
+  $("#figB").innerHTML=figure(tb,510,378,.95,false);
+  if(!r){$("#figF").innerHTML="";return}
+  const f={bd:Math.min(4,ta.bd+(tb.bd>ta.bd&&r()<.6?1:0)),cape:ta.cape||(tb.cape&&r()<.5),aura:ta.aura||(tb.aura&&r()<.6),pose:ta.pose,c1:ta.c1,c2:tb.c1===ta.c1?tb.c2:tb.c1};
+  $("#figF").innerHTML=figure(f,300,365,1.22,false);
+}
+
+const A=$("#a"),B=$("#b");
+const opts=[...H].sort((x,y)=>x.n.localeCompare(y.n)).map(h=>`<option value="${h.id}">${esc(h.n)}</option>`).join("");
+A.innerHTML=opts;B.innerHTML=opts;
+
+function side(sel,nm,pw){const h=by[sel.value];$(nm).textContent=h.n;$(pw).innerHTML=h.pw.map(p=>`<li>${esc(p)}</li>`).join("")}
+
+// Result card with tabs; the chosen tab is remembered between fusions
+let tabWant="stats",tabSel;
+function card(head,tabs){
+  tabSel=tabs.some(t=>t.id===tabWant)?tabWant:tabs[0].id;
+  const out=$("#out");
+  out.innerHTML=`<header class="rh">${head}</header>
+  <div class="tabs" role="tablist" aria-label="Fusion details">${tabs.map(t=>`<button role="tab" id="tab-${t.id}" aria-controls="pan-${t.id}" aria-selected="${t.id===tabSel}" tabindex="${t.id===tabSel?0:-1}" data-t="${t.id}">${esc(t.label)}</button>`).join("")}</div>
+  ${tabs.map(t=>`<section class="pan" role="tabpanel" id="pan-${t.id}" aria-labelledby="tab-${t.id}"${t.id===tabSel?"":" hidden"}>${t.html}</section>`).join("")}`;
+  const bs=[...out.querySelectorAll('[role=tab]')];
+  const go=(btn,focus)=>{tabSel=btn.dataset.t;bs.forEach(b=>{const on=b===btn;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;$("#pan-"+b.dataset.t).hidden=!on});if(focus)btn.focus();btn.scrollIntoView({block:"nearest",inline:"nearest"})};
+  bs.forEach((b,k)=>{b.onclick=()=>{tabWant=b.dataset.t;go(b)};b.onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();const n=bs[(k+d+bs.length)%bs.length];tabWant=n.dataset.t;go(n,true)}}});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>out.querySelectorAll(".bar i.p").forEach(i=>i.style.width=i.dataset.w+"%")));
+}
+function fuse(anim){
+  const a=by[A.value],b=by[B.value];
+  side(A,"#aName","#aPw");side(B,"#bName","#bPw");
+  if(a.id===b.id){ready();return}
+  draw(a,b,seed("fig"+a.id+"|"+b.id));
+  const r=seed(a.id+"|"+b.id),pick=arr=>arr[Math.floor(r()*arr.length)];
+  const nm=x=>x.toLowerCase().replace(/[^a-z]/g,""),taken=x=>H.some(h=>nm(h.n)===nm(x)||nm(h.f)===nm(x));
+  let name=join(a.f,b.b);
+  if(taken(name))name=join(a.f,b.f);
+  const title=pick(TITLES);
+  // Base keeps its own stats; the partner tops up where it is stronger, plus a small bonus everywhere
+  const base=a.st,st=base.map((v,i)=>{const p=b.st[i];return Math.min(10,v+Math.round(Math.max(0,p-v)*.6+p*.1))});
+  const total=st.reduce((s,v)=>s+v,0);
+  const rank=RANKS[Math.min(4,Math.floor((total*60/80-18)/9))]||RANKS[0];
+  const gained=b.pw.filter(p=>!a.pw.includes(p));
+  const star=`${cap(b.src)}-charged ${a.sig}`;
+  const star2=`${cap(a.src)}-infused ${b.sig}`;
+  const look=costume(a,b,seed("cos"+a.id+"|"+b.id));
+  const story=`${a.n} was born from ${a.or}, until a fusion with ${b.n} changed everything. Still has the ${a.tr}, now with a streak of ${b.tr}.`;
+  const perfect=total===80;
+  const huntHtml=hunt(total,a,b);
+  card(`${perfect?'<div class="stamp" aria-hidden="true">Perfect!</div>':""}<span class="tag">${perfect?"Perfect 80! · ":""}${esc(rank)} fusion</span>
+    <div class="big">${esc(title)} ${esc(name)}</div>
+    <p class="aka">Base: ${esc(a.n)} · Fusion partner: ${esc(b.n)}</p>`,[
+    {id:"stats",label:"Stats",html:grid(a,b,st)+huntHtml},
+    {id:"lore",label:"Lore",html:`<h3>Origin</h3><p>${esc(story)}</p><h3>The look</h3><p>${esc(look)}</p>`},
+    {id:"moves",label:"Signature moves",html:`<ul class="pw"><li class="star">${esc(star)}</li><li class="star">${esc(star2)}</li></ul>`},
+    {id:"powers",label:"Powers",html:`<ul class="pw">${a.pw.map(p=>`<li>${esc(p)}</li>`).join("")}${gained.map(p=>`<li class="gain">+ ${esc(p)} <small>from ${esc(b.n)}</small></li>`).join("")}</ul>`},
+    {id:"weak",label:"Weakness",html:`<p>Still struggles with ${esc(a.wk)}, and now also ${esc(b.wk)}.</p>`},
+    {id:"job",label:"Day job",html:`<p>${esc(dayJob(a,b,seed("job"+a.id+"|"+b.id)))}</p>`}]);
+  $("#say").textContent=`Fused: ${title} ${name}, ${rank} fusion.${perfect?" Perfect score!":""}`;
+  $("#out").classList.toggle("perfect",perfect);
+  if(perfect&&anim)confetti();
+  fused=true;
+  if(anim)play();
+  try{history.replaceState(null,"","#"+a.id+"-x-"+b.id)}catch(e){}
+}
+function play(){
+  const pa=$("#pa"),pb=$("#pb"),f=$("#figF");
+  pa.style.transform="translateX(-80px)";pb.style.transform="translateX(80px)";f.style.opacity=0;f.style.transform="scale(.3)";
+  setTimeout(()=>{pa.style.transform="translateX(-30px)";pb.style.transform="translateX(30px)";setTimeout(()=>{f.style.opacity=1;f.style.transform="scale(1)"},450)},300);
+}
+// The hunt for 80: teaser, near-miss hints and a best score remembered in this browser
+let best={s:0,p:""};
+try{const v=JSON.parse(localStorage.getItem("hfl-best"));if(v&&typeof v.s==="number")best=v}catch(e){}
+function hunt(total,a,b){
+  if(total>best.s){best={s:total,p:a.n+" + "+b.n};try{localStorage.setItem("hfl-best",JSON.stringify(best))}catch(e){}}
+  const msg=total===80?"You found it: the one pairing in the lab that maxes out every stat."
+    :total===79?"So close! Just one point off perfect. Try keeping the base and swapping the partner."
+    :total===78?"Nearly there: two points off perfect. Try keeping the base and swapping the partner."
+    :best.s===80?"You've already found the perfect 80. Nice work!"
+    :"Only one pairing in the whole lab hits a perfect 80. Good luck.";
+  return `<p class="hunt${total>=78?" close":""}">${esc(msg)}<span class="best">Your best so far: ${best.s} (${esc(best.p)})</span></p>`;
+}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cols=["#00a0dc","#e5007d","#ffe14a","#15121f"];
+  for(let i=0;i<90;i++){const d=document.createElement("i");d.className="confetti";d.setAttribute("aria-hidden","true");
+    d.style.left=Math.random()*100+"vw";d.style.background=cols[i%4];
+    d.style.animationDuration=(2+Math.random()*1.8)+"s";d.style.animationDelay=Math.random()*.6+"s";
+    document.body.appendChild(d);setTimeout(()=>d.remove(),4600)}
+}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1600)}
+
+const Q=[["spidey","hulk"],["deadpool","groot"],["thor","rocket"],["wolvie","squirrel"],["strange","ironman"],["thanos","antman"],["venom","cap"],["galactus","kamala"],["sentry","thor"],["thing","hulk"]];
+$("#quick").innerHTML=Q.map(([x,y])=>`<button data-a="${x}" data-b="${y}">${esc(by[x].n)} + ${esc(by[y].n)}</button>`).join("");
+$("#quick").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;A.value=t.dataset.a;B.value=t.dataset.b;fuse(true);document.querySelector(".lab").scrollIntoView({behavior:"smooth"})});
+
+function grid(a,b,st){
+  const base=a.st;st=st||base;const total=st.reduce((s,v)=>s+v,0);
+  return `<div class="key"><span style="--k:var(--c)">${esc(a.n)}</span>${b?`<span style="--k:var(--m)">Boost from ${esc(b.n)}</span>`:""}</div>
+    ${st.map((v,i)=>`<div class="stat"><span>${SN[i]}</span><div class="bar"><i class="b" style="width:${base[i]*10}%"></i><i class="p" style="left:${base[i]*10}%;width:0%" data-w="${(v-base[i])*10}"></i></div><b>${v}</b></div>`).join("")}
+    <div class="lvl"><span class="big">${total}</span><span>total out of 80</span></div>
+    <p class="note">Strength is physical muscle. Power is how mighty their abilities are.</p>`;
+}
+function ready(){
+  const a=by[A.value],b=by[B.value];fused=false;
+  $("#out").classList.remove("perfect");
+  side(A,"#aName","#aPw");side(B,"#bName","#bPw");draw(a,b,null);
+  $("#pa").style.transform="translateX(-80px)";$("#pb").style.transform="translateX(80px)";
+  const same=a.id===b.id;
+  card(`<span class="tag">${same?"Same character twice":"Ready to fuse"}</span>
+    <div class="big">${esc(a.n)}</div>
+    <p class="aka">${same?"Pick a different fusion partner.":`Fusion partner: ${esc(b.n)}. Press Fuse! to combine them.`}</p>`,[
+    {id:"stats",label:"Stats",html:grid(a,null)},
+    {id:"powers",label:"Powers",html:`<ul class="pw">${a.pw.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`},
+    {id:"weak",label:"Weakness",html:`<p>${esc(cap(a.wk))}.</p>`}]);
+}
+let fused=true;
+A.onchange=B.onchange=ready;
+$("#fuse").onclick=()=>fuse(true);
+$("#swap").onclick=()=>{const t=A.value;A.value=B.value;B.value=t;fused?fuse(true):ready()};
+// Spinning wheel for random pairs: spins once for the base, once for the partner
+const W=[...H].sort((x,y)=>x.n.localeCompare(y.n)),N=W.length,SEG=360/N,COL=["#00a0dc","#e5007d","#3b1f8f","#ffe14a"];
+{const R=200,pt=d=>{const t=(d-90)*Math.PI/180;return(R*Math.cos(t)).toFixed(2)+","+(R*Math.sin(t)).toFixed(2)};
+ $("#wg").innerHTML=W.map((h,i)=>{const c=COL[i%4],tc=c==="#ffe14a"?"#15121f":"#fff",mid=(i+.5)*SEG;
+  return`<path d="M0,0 L${pt(i*SEG)} A${R},${R} 0 0 1 ${pt((i+1)*SEG)}Z" fill="${c}" stroke="#15121f" stroke-width="1"/><text transform="rotate(${(mid-90).toFixed(2)}) translate(192 0)" dy="3.5" text-anchor="end" font-family="Barlow,sans-serif" font-weight="700" font-size="10" fill="${tc}">${esc(h.n.replace(/ \(.*\)$/,"").replace(/ the .*$/,""))}</text>`}).join("")+`<circle r="${R}" fill="none" stroke="#15121f" stroke-width="5"/>`;}
+let rot=0,spinning=false,picks=[];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const idxAt=deg=>{const a=((-deg%360)+360)%360;return Math.floor(a/SEG)%N};
+function spinTo(target){return new Promise(done=>{
+  const jitter=(Math.random()-.5)*SEG*.6,want=-(target+.5)*SEG+jitter;
+  const start=rot,base=start-((start%360)+360)%360,end=base+360*(reduce?0:5)+((want%360)+360)%360;
+  const to=end<=start?end+360:end,dur=reduce?0:3800+Math.random()*700,t0=performance.now();let last=-1;
+  const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=1-Math.pow(1-k,4);rot=start+(to-start)*e;
+    $("#wg").setAttribute("transform",`rotate(${rot.toFixed(2)})`);
+    const i=idxAt(rot);if(i!==last){last=i;$("#spLive").textContent=W[i].n}
+    if(k<1)requestAnimationFrame(step);else done(i)};
+  requestAnimationFrame(step)})}
+async function runSpin(){
+  if(spinning)return;spinning=true;picks=[];
+  $("#spGo").disabled=$("#spAgain").disabled=true;
+  $("#sp1").textContent="Base: ?";$("#sp2").textContent="Partner: ?";
+  $("#spT").textContent="Spinning for the base character…";
+  const i=Math.floor(Math.random()*N);const got1=await spinTo(i);picks.push(W[got1]);
+  $("#sp1").textContent="Base: "+W[got1].n;
+  await new Promise(r=>setTimeout(r,reduce?0:700));
+  $("#spT").textContent="Spinning for the fusion partner…";
+  let j=Math.floor(Math.random()*(N-1));if(j>=got1)j++;const got2=await spinTo(j);picks.push(W[got2]);
+  $("#sp2").textContent="Partner: "+W[got2].n;
+  $("#spT").textContent="It's a match!";$("#spLive").textContent=W[got1].n+" + "+W[got2].n;
+  spinning=false;$("#spGo").disabled=$("#spAgain").disabled=false;$("#spGo").focus();
+}
+let lastFocus=null;
+function openSpin(){lastFocus=document.activeElement;$("#spin").hidden=false;document.body.style.overflow="hidden";$("#spClose").focus();runSpin()}
+function closeSpin(){if(spinning)return;$("#spin").hidden=true;document.body.style.overflow="";lastFocus&&lastFocus.focus()}
+$("#spGo").onclick=()=>{if(picks.length<2)return;A.value=picks[0].id;B.value=picks[1].id;closeSpin();fuse(true);document.querySelector(".lab").scrollIntoView({behavior:reduce?"auto":"smooth"})};
+$("#spAgain").onclick=runSpin;
+$("#spClose").onclick=closeSpin;
+$("#spin").addEventListener("click",e=>{if(e.target.id==="spin")closeSpin()});
+addEventListener("keydown",e=>{if($("#spin").hidden)return;if(e.key==="Escape")closeSpin();else if(e.key==="Tab"){const f=[...$("#spin").querySelectorAll("button:not(:disabled)")];if(!f.length)return;const i=f.indexOf(document.activeElement),n=e.shiftKey?(i<=0?f.length-1:i-1):(i<0||i===f.length-1?0:i+1);e.preventDefault();f[n].focus()}});
+$("#rand").onclick=openSpin;
+// Copies a link that opens straight onto the currently selected pair
+$("#share").onclick=async()=>{
+  if(A.value===B.value){toast("Pick two different characters first");return}
+  const url=location.href.split("#")[0]+"#"+A.value+"-x-"+B.value;
+  try{await navigator.clipboard.writeText(url);toast("Link copied. Send it to a friend!")}
+  catch(e){toast("Couldn't copy. Copy the address bar instead")}
+};
+
+function fromHash(){const m=location.hash.slice(1).split("-x-");if(m.length===2&&by[m[0]]&&by[m[1]]){A.value=m[0];B.value=m[1];return true}return false}
+if(!fromHash()){A.value="spidey";B.value="hulk"}
+fuse(true);
+addEventListener("hashchange",()=>{if(fromHash())fuse(true)});
+}
+</script>
+</body>
+</html>
